@@ -602,7 +602,7 @@
     {
       "id": 4,
       "type": "stat",
-      "title": "In-flight requests",
+      "title": "Requisi\u00e7\u00f5es em andamento",
       "datasource": {
         "type": "prometheus",
         "uid": "cg6ltv6wzhji8a"
@@ -616,7 +616,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "litellm_in_flight_requests",
+          "expr": "sum(litellm_in_flight_requests)",
           "legendFormat": ""
         }
       ],
