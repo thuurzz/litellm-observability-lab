@@ -2,7 +2,7 @@
   "uid": "litellm-ops",
   "title": "LiteLLM Ops",
   "schemaVersion": 40,
-  "version": 4,
+  "version": 5,
   "refresh": "30s",
   "time": {
     "from": "now-1h",
@@ -35,10 +35,10 @@
         "uid": "cg6ltv6wzhji8a"
       },
       "gridPos": {
-        "h": 8,
-        "w": 8,
         "x": 0,
-        "y": 1
+        "y": 1,
+        "w": 8,
+        "h": 8
       },
       "targets": [
         {
@@ -93,10 +93,10 @@
         "uid": "cg6ltv6wzhji8a"
       },
       "gridPos": {
-        "h": 8,
-        "w": 8,
         "x": 8,
-        "y": 1
+        "y": 1,
+        "w": 8,
+        "h": 8
       },
       "targets": [
         {
@@ -126,10 +126,10 @@
         "uid": "cg6ltv6wzhji8a"
       },
       "gridPos": {
-        "h": 8,
-        "w": 8,
         "x": 16,
-        "y": 1
+        "y": 1,
+        "w": 8,
+        "h": 8
       },
       "targets": [
         {
@@ -186,23 +186,85 @@
       }
     },
     {
-      "id": 401,
+      "id": 403,
       "type": "bargauge",
-      "title": "Erros por status code (total)",
+      "title": "Erros 4xx",
       "datasource": {
         "type": "prometheus",
         "uid": "cg6ltv6wzhji8a"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 17
+        "y": 17,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (exception_status)(litellm_proxy_failed_requests_metric_total)",
+          "expr": "sum by (exception_status)(litellm_proxy_failed_requests_metric_total{exception_status=~\"4[0-9][0-9]\"})",
+          "legendFormat": "{{exception_status}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 404,
+      "type": "bargauge",
+      "title": "Erros 5xx",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg6ltv6wzhji8a"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 17,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (exception_status)(litellm_proxy_failed_requests_metric_total{exception_status=~\"5[0-9][0-9]\"})",
           "legendFormat": "{{exception_status}}",
           "instant": true
         }
@@ -250,7 +312,7 @@
     {
       "id": 402,
       "type": "logs",
-      "title": "Logs do LiteLLM",
+      "title": "Logs de erro",
       "datasource": {
         "type": "loki",
         "uid": "eg6lyahx9hxc0e"
@@ -264,7 +326,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{namespace=\"litellm\"}",
+          "expr": "{namespace=\"litellm\"} |~ \"\\\"level\\\": \\\"(ERROR|WARNING|CRITICAL)\\\"\"",
           "queryType": "range"
         }
       ],
@@ -285,7 +347,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 53
+        "y": 61
       },
       "panels": []
     },
@@ -301,7 +363,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 54
+        "y": 62
       },
       "targets": [
         {
@@ -357,7 +419,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 62
+        "y": 70
       },
       "targets": [
         {
@@ -404,7 +466,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 70
+        "y": 78
       },
       "panels": []
     },
@@ -420,7 +482,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 71
+        "y": 79
       },
       "targets": [
         {
@@ -453,7 +515,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 79
+        "y": 87
       },
       "targets": [
         {
@@ -491,7 +553,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 87
+        "y": 95
       },
       "targets": [
         {
@@ -549,7 +611,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 95
+        "y": 103
       },
       "targets": [
         {
@@ -597,7 +659,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 103
+        "y": 111
       },
       "panels": []
     },
@@ -613,7 +675,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 104
+        "y": 112
       },
       "targets": [
         {
