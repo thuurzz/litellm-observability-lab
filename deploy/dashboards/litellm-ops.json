@@ -2,7 +2,7 @@
   "uid": "litellm-ops",
   "title": "LiteLLM Ops",
   "schemaVersion": 40,
-  "version": 5,
+  "version": 6,
   "refresh": "30s",
   "time": {
     "from": "now-1h",
@@ -648,52 +648,6 @@
           "values": false
         },
         "colorMode": "background"
-      }
-    },
-    {
-      "id": 400,
-      "type": "row",
-      "title": "Custo (FinOps)",
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 111
-      },
-      "panels": []
-    },
-    {
-      "id": 11,
-      "type": "timeseries",
-      "title": "Spend por modelo ($/s)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "cg6ltv6wzhji8a"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 112
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (requested_model)(rate(litellm_spend_metric_total[5m]))",
-          "legendFormat": "{{requested_model}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "currencyUSD",
-          "custom": {
-            "fillOpacity": 15,
-            "lineWidth": 1,
-            "showPoints": "never"
-          }
-        },
-        "overrides": []
       }
     }
   ],
