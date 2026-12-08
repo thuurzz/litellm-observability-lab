@@ -51,3 +51,6 @@ proxy_config:
     callbacks: ["prometheus"]
   general_settings:
     master_key: os.environ/PROXY_MASTER_KEY
+
+serviceMonitor:
+  enabled: false

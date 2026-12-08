@@ -1,0 +1,22 @@
+# kube-prometheus-stack: Prometheus + Grafana + Alertmanager.
+# Senha do Grafana vem do Secret `grafana-credentials` (nunca do git).
+grafana:
+  enabled: true
+  admin:
+    existingSecret: grafana-credentials
+    userKey: admin-user
+    passwordKey: admin-password
+  service:
+    type: NodePort
+    nodePort: 30300
+  sidecar:
+    dashboards:
+      enabled: false
+    datasources:
+      enabled: false
+prometheus:
+  prometheusSpec:
+    # seleciona TODO ServiceMonitor em qualquer namespace (lab)
+    serviceMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorSelector: {}
+    serviceMonitorNamespaceSelector: {}
