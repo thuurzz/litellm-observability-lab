@@ -49,6 +49,8 @@ proxy_config:
         api_key: os.environ/OLLAMA_API_KEY
   litellm_settings:
     callbacks: ["prometheus"]
+    request_correlation_in_logs: true
+    json_logs: true
     cache: true
     cache_params:
       type: redis

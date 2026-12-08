@@ -61,6 +61,11 @@ microk8s helm3 version
   `prometheus-scrape-token` + `deploy/observability/servicemonitor-litellm.yaml`).
 - **Grafana:** senha em `microk8s kubectl -n monitoring get secret grafana-credentials
   -o jsonpath="{.data.admin-password}" | base64 -d`. Nunca no git.
+- **Logs (fase 07):** Loki + Alloy no namespace `monitoring`. O LiteLLM roda com
+  `json_logs` + `request_correlation_in_logs` ligados, então cada linha carrega
+  `trace_id`/`session_id`. No Grafana, o datasource **Loki** aponta pra
+  `http://loki-gateway.monitoring.svc.cluster.local`. Correlação:
+  `{namespace="litellm"} |= "<trace_id>"` (Explore → datasource Loki).
 - O IP `192.168.0.12` é DHCP — reserve no roteador pra não mudar (e quebrar certs/URLs).
 
 ## TODO
