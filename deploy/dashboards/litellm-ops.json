@@ -14,199 +14,6 @@
   ],
   "panels": [
     {
-      "id": 100,
-      "type": "row",
-      "title": "Throughput & Cache",
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 0
-      },
-      "panels": []
-    },
-    {
-      "id": 1,
-      "type": "timeseries",
-      "title": "RPS por modelo",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "cg6ltv6wzhji8a"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 1
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (requested_model)(rate(litellm_proxy_total_requests_metric_total[5m]))",
-          "legendFormat": "{{requested_model}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "reqps",
-          "custom": {
-            "fillOpacity": 15,
-            "lineWidth": 1,
-            "showPoints": "never"
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 2,
-      "type": "timeseries",
-      "title": "Tokens in/out por modelo",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "cg6ltv6wzhji8a"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 1
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (requested_model)(rate(litellm_input_tokens_metric_total[5m]))",
-          "legendFormat": "in {{requested_model}}"
-        },
-        {
-          "refId": "B",
-          "expr": "sum by (requested_model)(rate(litellm_output_tokens_metric_total[5m]))",
-          "legendFormat": "out {{requested_model}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "custom": {
-            "fillOpacity": 15,
-            "lineWidth": 1,
-            "showPoints": "never"
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 3,
-      "type": "gauge",
-      "title": "Cache hit ratio",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "cg6ltv6wzhji8a"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 9
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum(rate(litellm_cache_hits_metric_total[5m])) / clamp_min(sum(rate(litellm_proxy_total_requests_metric_total[5m])), 0.001)",
-          "legendFormat": ""
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "min": 0,
-          "max": 1.0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 0.1
-              },
-              {
-                "color": "red",
-                "value": 0.3
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showThresholdLabels": false,
-        "showThresholdMarkers": true
-      }
-    },
-    {
-      "id": 4,
-      "type": "stat",
-      "title": "In-flight requests",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "cg6ltv6wzhji8a"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 9
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "litellm_in_flight_requests",
-          "legendFormat": ""
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 10
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background"
-      }
-    },
-    {
       "id": 200,
       "type": "row",
       "title": "Erros & Incidentes",
@@ -215,7 +22,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 16
+        "y": 0
       },
       "panels": []
     },
@@ -231,7 +38,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 17
+        "y": 1
       },
       "targets": [
         {
@@ -289,7 +96,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 17
+        "y": 1
       },
       "targets": [
         {
@@ -322,7 +129,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 17
+        "y": 1
       },
       "targets": [
         {
@@ -355,7 +162,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 25
+        "y": 9
       },
       "targets": [
         {
@@ -387,7 +194,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 33
+        "y": 17
       },
       "panels": []
     },
@@ -403,7 +210,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 34
+        "y": 18
       },
       "targets": [
         {
@@ -459,7 +266,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 34
+        "y": 18
       },
       "targets": [
         {
@@ -498,6 +305,199 @@
       }
     },
     {
+      "id": 100,
+      "type": "row",
+      "title": "Throughput & Cache",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 26
+      },
+      "panels": []
+    },
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "RPS por modelo",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg6ltv6wzhji8a"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 27
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (requested_model)(rate(litellm_proxy_total_requests_metric_total[5m]))",
+          "legendFormat": "{{requested_model}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "fillOpacity": 15,
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Tokens in/out por modelo",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg6ltv6wzhji8a"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 27
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (requested_model)(rate(litellm_input_tokens_metric_total[5m]))",
+          "legendFormat": "in {{requested_model}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (requested_model)(rate(litellm_output_tokens_metric_total[5m]))",
+          "legendFormat": "out {{requested_model}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 15,
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "gauge",
+      "title": "Cache hit ratio",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg6ltv6wzhji8a"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 35
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(litellm_cache_hits_metric_total[5m])) / clamp_min(sum(rate(litellm_proxy_total_requests_metric_total[5m])), 0.001)",
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1.0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.1
+              },
+              {
+                "color": "red",
+                "value": 0.3
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "In-flight requests",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg6ltv6wzhji8a"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 35
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "litellm_in_flight_requests",
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background"
+      }
+    },
+    {
       "id": 400,
       "type": "row",
       "title": "Custo (FinOps)",
@@ -506,7 +506,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 42
+        "y": 43
       },
       "panels": []
     },
@@ -522,7 +522,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 43
+        "y": 44
       },
       "targets": [
         {
