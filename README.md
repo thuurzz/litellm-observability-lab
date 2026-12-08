@@ -44,3 +44,26 @@ ssh thuurzz@192.168.0.12
 microk8s kubectl get nodes -o wide
 microk8s helm3 version
 ```
+
+## Acesso (lab)
+
+| Recurso | URL | Auth |
+|---|---|---|
+| LiteLLM UI | http://192.168.0.12:30400/ui | usuário `admin`, senha = master key |
+| LiteLLM health | http://192.168.0.12:30400/health/readiness | nenhuma |
+| Grafana | http://192.168.0.12:30300 | `admin` / senha no Secret `grafana-credentials` |
+
+- A master key vive em `~/litellm-observability-lab/.env` (`LITELLM_MASTER_KEY`).
+  Recupere com: `grep MASTER ~/litellm-observability-lab/.env`
+- **Login da UI do LiteLLM:** com `UI_PASSWORD` não definido, a UI aceita a *master key
+  como senha* (fallback). Para produção, defina `UI_USERNAME`/`UI_PASSWORD` explícitos.
+- **`/metrics` autenticado:** o Prometheus raspa com bearer token (Secret
+  `prometheus-scrape-token` + `deploy/observability/servicemonitor-litellm.yaml`).
+- **Grafana:** senha em `microk8s kubectl -n monitoring get secret grafana-credentials
+  -o jsonpath="{.data.admin-password}" | base64 -d`. Nunca no git.
+- O IP `192.168.0.12` é DHCP — reserve no roteador pra não mudar (e quebrar certs/URLs).
+
+## TODO
+
+- [ ] Seção "rodando no Rancher Desktop" (StorageClass `local-path`, sem `microk8s enable`,
+      `helm`/`kubectl` do PATH) — commit futuro, antes de mostrar na empresa.
