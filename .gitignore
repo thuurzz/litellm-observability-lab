@@ -1,0 +1,14 @@
+# segredos e configs locais
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.crt
+kubeconfig
+*secrets*
+secrets/
+
+# artefatos
+*.log
+tmp/
