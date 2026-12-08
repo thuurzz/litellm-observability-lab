@@ -12,20 +12,20 @@ Grafana + Loki** para dashboards e alertas.
 - **Dados**: Postgres (StatefulSet) e Redis (rate limit + cache)
 - **Métricas**: Prometheus (kube-prometheus-stack) + dashboards oficiais do LiteLLM
 - **Logs**: Loki + Grafana Alloy (Promtail está EOL desde 03/2026)
-- **Alertas**: Alertmanager + regras do Grafana
+- **Alertas**: PrometheusRule + Alertmanager (webhook; só `team=ai-platform` notifica)
 
 ## Fases (cada uma é um commit)
 
-| Commit | Escopo |
-|--------|--------|
-| 01 | Estrutura, plano, .gitignore, guarda de segredos |
-| 02 | Bootstrap do cluster (script idempotente) |
-| 03 | Postgres + Redis (StatefulSets, PVCs, Secrets) |
-| 04 | LiteLLM via Helm + modelos do Ollama Cloud registrados |
-| 05 | kube-prometheus-stack + ServiceMonitor |
-| 06 | Dashboards oficiais LiteLLM + customizados |
-| 07 | Loki + Alloy |
-| 08 | Regras de alerta + notificação |
+| Fase | Commit | Escopo |
+|------|--------|--------|
+| 01 | `5f93a94` | Estrutura, plano, `.gitignore`, guarda de segredos |
+| 02 | — | Bootstrap do cluster (reset manual do MicroK8s; sem commit dedicado) |
+| 03 | `e64a1e2` | Postgres + Redis (StatefulSets, PVCs, Secrets) |
+| 04 | `3145914` | LiteLLM via Helm + modelos do Ollama Cloud registrados |
+| 05 | `f3e2511` | kube-prometheus-stack + ServiceMonitor (target `up`) |
+| 06 | `ba22fcc` → `7f4d891` | Dashboards oficiais LiteLLM + custom "LiteLLM Ops" (4 commits) |
+| 07 | `b799bb4`, `deb608c` | Loki + Alloy + correlação `trace_id` |
+| 08 | `2a79bf1`, `3f96b90` | Alertas LiteLLM + notificação webhook |
 
 ## Regras do repo
 
@@ -67,6 +67,14 @@ microk8s helm3 version
   `http://loki.monitoring.svc.cluster.local:3100` (o gateway nginx 502a em leitura no
   modo SingleBinary — não usar). Correlação:
   `{namespace="litellm"} |= "<trace_id>"` (Explore → datasource Loki).
+- **Alertas (fase 08):** `PrometheusRule` `litellm-alerts` com 4 regras — gateway down
+  (`up == 0 or absent(up)`), error rate > 5%, latência p95 > 5s, fila p95 > 1s. O
+  Alertmanager roteia **só** alerts com `team=ai-platform` pro webhook; os defaults do
+  stack vão pro receiver `null` (descartados). Recebedor de teste: Deployment
+  `webhook-receiver` (loga o POST em stdout — veja com
+  `microk8s kubectl -n monitoring logs deploy/webhook-receiver`). Troque a URL em
+  `deploy/observability/kube-prometheus-stack-values.yaml` quando houver um canal real
+  (Slack/Discord/Teams).
 - O IP `192.168.0.12` é DHCP — reserve no roteador pra não mudar (e quebrar certs/URLs).
 
 ## TODO
