@@ -5,7 +5,7 @@
   "version": 1,
   "refresh": "30s",
   "time": {
-    "from": "now-15m",
+    "from": "now-1h",
     "to": "now"
   },
   "tags": [
@@ -13,6 +13,19 @@
     "ops"
   ],
   "panels": [
+    {
+      "id": 100,
+      "type": "row",
+      "title": "Throughput & Cache",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "panels": []
+    },
     {
       "id": 1,
       "type": "timeseries",
@@ -25,7 +38,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 0
+        "y": 1
       },
       "targets": [
         {
@@ -49,7 +62,7 @@
     {
       "id": 2,
       "type": "timeseries",
-      "title": "Erros por exception_class",
+      "title": "Tokens in/out por modelo",
       "datasource": {
         "type": "prometheus",
         "uid": "cg6ltv6wzhji8a"
@@ -58,7 +71,225 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 0
+        "y": 1
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (requested_model)(rate(litellm_input_tokens_metric_total[5m]))",
+          "legendFormat": "in {{requested_model}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (requested_model)(rate(litellm_output_tokens_metric_total[5m]))",
+          "legendFormat": "out {{requested_model}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 15,
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "gauge",
+      "title": "Cache hit ratio",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg6ltv6wzhji8a"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(litellm_cache_hits_metric_total[5m])) / clamp_min(sum(rate(litellm_proxy_total_requests_metric_total[5m])), 0.001)",
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1.0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.1
+              },
+              {
+                "color": "red",
+                "value": 0.3
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "In-flight requests",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg6ltv6wzhji8a"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "litellm_in_flight_requests",
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background"
+      }
+    },
+    {
+      "id": 200,
+      "type": "row",
+      "title": "Erros & Incidentes",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "panels": []
+    },
+    {
+      "id": 5,
+      "type": "gauge",
+      "title": "Error rate %",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg6ltv6wzhji8a"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(litellm_proxy_failed_requests_metric_total[5m])) / clamp_min(sum(rate(litellm_proxy_total_requests_metric_total[5m])), 0.001)",
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1.0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.01
+              },
+              {
+                "color": "red",
+                "value": 0.05
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Erros por exception_class",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg6ltv6wzhji8a"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 17
       },
       "targets": [
         {
@@ -80,9 +311,90 @@
       }
     },
     {
-      "id": 3,
+      "id": 7,
       "type": "timeseries",
-      "title": "Latencia por modelo",
+      "title": "Erros por provider",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg6ltv6wzhji8a"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (api_provider)(rate(litellm_proxy_failed_requests_metric_total[5m]))",
+          "legendFormat": "{{api_provider}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 15,
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Falhas por exception_class x modelo",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg6ltv6wzhji8a"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (exception_class, requested_model)(increase(litellm_proxy_failed_requests_metric_total[$__range]))",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": []
+      }
+    },
+    {
+      "id": 300,
+      "type": "row",
+      "title": "Lat\u00eancia & Performance",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 33
+      },
+      "panels": []
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Lat\u00eancia por modelo",
       "datasource": {
         "type": "prometheus",
         "uid": "cg6ltv6wzhji8a"
@@ -91,7 +403,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 8
+        "y": 34
       },
       "targets": [
         {
@@ -136,149 +448,7 @@
       }
     },
     {
-      "id": 4,
-      "type": "timeseries",
-      "title": "Tokens in/out por modelo",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "cg6ltv6wzhji8a"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 8
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (requested_model)(rate(litellm_input_tokens_metric_total[5m]))",
-          "legendFormat": "in {{requested_model}}"
-        },
-        {
-          "refId": "B",
-          "expr": "sum by (requested_model)(rate(litellm_output_tokens_metric_total[5m]))",
-          "legendFormat": "out {{requested_model}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "custom": {
-            "fillOpacity": 15,
-            "lineWidth": 1,
-            "showPoints": "never"
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 5,
-      "type": "timeseries",
-      "title": "Spend por modelo ($/s)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "cg6ltv6wzhji8a"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 16
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (requested_model)(rate(litellm_spend_metric_total[5m]))",
-          "legendFormat": "{{requested_model}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "currencyUSD",
-          "custom": {
-            "fillOpacity": 15,
-            "lineWidth": 1,
-            "showPoints": "never"
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 6,
-      "type": "stat",
-      "title": "Cache hit ratio (hits/total req)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "cg6ltv6wzhji8a"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 16
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum(rate(litellm_cache_hits_metric_total[5m])) / clamp_min(sum(rate(litellm_proxy_total_requests_metric_total[5m])), 0.001)",
-          "legendFormat": "hit ratio"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "decimals": 2
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      }
-    },
-    {
-      "id": 7,
-      "type": "timeseries",
-      "title": "In-flight requests",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "cg6ltv6wzhji8a"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 24
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "litellm_in_flight_requests",
-          "legendFormat": "in-flight"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "custom": {
-            "fillOpacity": 15,
-            "lineWidth": 1,
-            "showPoints": "never"
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 8,
+      "id": 10,
       "type": "timeseries",
       "title": "Queue time p95",
       "datasource": {
@@ -289,7 +459,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 24
+        "y": 34
       },
       "targets": [
         {
@@ -328,98 +498,22 @@
       }
     },
     {
-      "id": 9,
-      "type": "timeseries",
-      "title": "Error rate % (threshold 1%/5%)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "cg6ltv6wzhji8a"
-      },
+      "id": 400,
+      "type": "row",
+      "title": "Custo (FinOps)",
+      "collapsed": false,
       "gridPos": {
-        "h": 8,
-        "w": 12,
+        "h": 1,
+        "w": 24,
         "x": 0,
-        "y": 32
+        "y": 42
       },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum(rate(litellm_proxy_failed_requests_metric_total[5m])) / clamp_min(sum(rate(litellm_proxy_total_requests_metric_total[5m])), 0.001)",
-          "legendFormat": "error rate"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "decimals": 3,
-          "custom": {
-            "fillOpacity": 20,
-            "lineWidth": 2,
-            "showPoints": "never",
-            "thresholdsStyle": {
-              "mode": "line"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 0.01
-              },
-              {
-                "color": "red",
-                "value": 0.05
-              }
-            ]
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 10,
-      "type": "table",
-      "title": "Falhas por exception_class x modelo",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "cg6ltv6wzhji8a"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 32
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (exception_class, requested_model)(increase(litellm_proxy_failed_requests_metric_total[$__range]))",
-          "format": "table",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "showHeader": true,
-        "sortBy": []
-      }
+      "panels": []
     },
     {
       "id": 11,
       "type": "timeseries",
-      "title": "Erros por provider",
+      "title": "Spend por modelo ($/s)",
       "datasource": {
         "type": "prometheus",
         "uid": "cg6ltv6wzhji8a"
@@ -428,18 +522,18 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 40
+        "y": 43
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (api_provider)(rate(litellm_proxy_failed_requests_metric_total[5m]))",
-          "legendFormat": "{{api_provider}}"
+          "expr": "sum by (requested_model)(rate(litellm_spend_metric_total[5m]))",
+          "legendFormat": "{{requested_model}}"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "currencyUSD",
           "custom": {
             "fillOpacity": 15,
             "lineWidth": 1,
