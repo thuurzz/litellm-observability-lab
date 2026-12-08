@@ -2,7 +2,7 @@
   "uid": "litellm-ops",
   "title": "LiteLLM Ops",
   "schemaVersion": 40,
-  "version": 1,
+  "version": 4,
   "refresh": "30s",
   "time": {
     "from": "now-1h",
@@ -186,6 +186,97 @@
       }
     },
     {
+      "id": 401,
+      "type": "bargauge",
+      "title": "Erros por status code (total)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cg6ltv6wzhji8a"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (exception_status)(litellm_proxy_failed_requests_metric_total)",
+          "legendFormat": "{{exception_status}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 402,
+      "type": "logs",
+      "title": "Logs do LiteLLM",
+      "datasource": {
+        "type": "loki",
+        "uid": "eg6lyahx9hxc0e"
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{namespace=\"litellm\"}",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "prettifyLogMessage": true
+      }
+    },
+    {
       "id": 300,
       "type": "row",
       "title": "Lat\u00eancia & Performance",
@@ -194,7 +285,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 17
+        "y": 53
       },
       "panels": []
     },
@@ -210,7 +301,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 18
+        "y": 54
       },
       "targets": [
         {
@@ -266,7 +357,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 18
+        "y": 62
       },
       "targets": [
         {
@@ -313,7 +404,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 26
+        "y": 70
       },
       "panels": []
     },
@@ -329,7 +420,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 27
+        "y": 71
       },
       "targets": [
         {
@@ -362,7 +453,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 27
+        "y": 79
       },
       "targets": [
         {
@@ -400,7 +491,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 35
+        "y": 87
       },
       "targets": [
         {
@@ -458,7 +549,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 35
+        "y": 95
       },
       "targets": [
         {
@@ -506,7 +597,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 43
+        "y": 103
       },
       "panels": []
     },
@@ -522,7 +613,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 44
+        "y": 104
       },
       "targets": [
         {
