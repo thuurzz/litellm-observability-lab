@@ -1,0 +1,53 @@
+# LiteLLM proxy — aponta pro Postgres e Redis que subimos na fase 03.
+# Segredos (master key + Ollama) vêm do Secret `litellm-secrets`, nunca do git.
+replicaCount: 1
+
+masterkeySecretName: litellm-secrets
+masterkeySecretKey: master_key
+
+environmentSecrets:
+  - litellm-secrets
+
+db:
+  useExisting: true
+  deployStandalone: false
+  endpoint: postgres.litellm.svc.cluster.local
+  database: litellm
+  secret:
+    name: postgres-credentials
+    usernameKey: POSTGRES_USER
+    passwordKey: POSTGRES_PASSWORD
+
+redis:
+  enabled: false
+
+envVars:
+  REDIS_HOST: redis.litellm.svc.cluster.local
+  REDIS_PORT: "6379"
+
+proxy_config:
+  model_list:
+    - model_name: kimi-k3
+      litellm_params:
+        model: openai/kimi-k3
+        api_base: https://ollama.com/v1
+        api_key: os.environ/OLLAMA_API_KEY
+    - model_name: glm-5.3
+      litellm_params:
+        model: openai/glm-5.3
+        api_base: https://ollama.com/v1
+        api_key: os.environ/OLLAMA_API_KEY
+    - model_name: deepseek-v4.1-flash
+      litellm_params:
+        model: openai/deepseek-v4.1-flash
+        api_base: https://ollama.com/v1
+        api_key: os.environ/OLLAMA_API_KEY
+    - model_name: minimax-m3.1-flash
+      litellm_params:
+        model: openai/minimax-m3.1-flash
+        api_base: https://ollama.com/v1
+        api_key: os.environ/OLLAMA_API_KEY
+  litellm_settings:
+    callbacks: ["prometheus"]
+  general_settings:
+    master_key: os.environ/PROXY_MASTER_KEY
