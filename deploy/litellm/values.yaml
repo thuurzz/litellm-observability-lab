@@ -49,6 +49,11 @@ proxy_config:
         api_key: os.environ/OLLAMA_API_KEY
   litellm_settings:
     callbacks: ["prometheus"]
+    cache: true
+    cache_params:
+      type: redis
+      host: redis.litellm.svc.cluster.local
+      port: 6379
   general_settings:
     master_key: os.environ/PROXY_MASTER_KEY
 
