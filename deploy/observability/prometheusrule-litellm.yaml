@@ -1,0 +1,62 @@
+# Alertas do LiteLLM — avaliados pelo Prometheus, roteados pelo Alertmanager.
+# Métricas vêm do ServiceMonitor com bearer token (deploy/observability/servicemonitor-litellm.yaml).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: litellm-alerts
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: litellm
+    release: kps
+spec:
+  groups:
+    - name: litellm.gateway
+      rules:
+        - alert: LiteLLMGatewayDown
+          expr: up{job="litellm"} == 0 or absent(up{job="litellm"})
+          for: 2m
+          labels:
+            severity: critical
+            team: ai-platform
+          annotations:
+            summary: "LiteLLM gateway está fora do ar"
+            description: "O target de scrape job=litellm está down ou ausente há 2 min."
+
+        - alert: LiteLLMHighErrorRate
+          expr: |
+            sum(rate(litellm_proxy_failed_requests_metric_total[5m]))
+              / clamp_min(sum(rate(litellm_proxy_total_requests_metric_total[5m])), 1)
+            > 0.05
+          for: 5m
+          labels:
+            severity: warning
+            team: ai-platform
+          annotations:
+            summary: "Taxa de erro do LiteLLM acima de 5%"
+            description: "Error rate = {{ $value | humanizePercentage }} nos últimos 5 min."
+
+        - alert: LiteLLMHighLatencyP95
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le) (rate(litellm_request_total_latency_metric_bucket[5m]))
+            ) > 5
+          for: 5m
+          labels:
+            severity: warning
+            team: ai-platform
+          annotations:
+            summary: "Latência p95 do LiteLLM acima de 5s"
+            description: "p95 = {{ $value }}s nos últimos 5 min."
+
+        - alert: LiteLLMHighQueueTime
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le) (rate(litellm_request_queue_time_seconds_bucket[5m]))
+            ) > 1
+          for: 5m
+          labels:
+            severity: warning
+            team: ai-platform
+          annotations:
+            summary: "Tempo de fila p95 do LiteLLM acima de 1s"
+            description: "Queue p95 = {{ $value }}s nos últimos 5 min."
