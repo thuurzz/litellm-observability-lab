@@ -77,7 +77,77 @@ microk8s helm3 version
   (Slack/Discord/Teams).
 - O IP `192.168.0.12` é DHCP — reserve no roteador pra não mudar (e quebrar certs/URLs).
 
+## Rodando no Rancher Desktop (macOS)
+
+Mesma stack, outro cluster. O Rancher Desktop entrega um Kubernetes (containerd) com
+`kubectl` no PATH; o `helm` você instala com `brew install helm`. O que muda do MicroK8s:
+
+- **StorageClass**: a default é `local-path` (não `microk8s-hostpath`). Só **1 arquivo**
+  precisa de ajuste: em `deploy/observability/loki-values.yaml`, troque
+  `storageClass: microk8s-hostpath` → `local-path`. Postgres e Redis usam a default do
+  cluster, então "just work".
+- **Acesso**: NodePort fica em `localhost` (não `192.168.0.12`). Grafana →
+  `http://localhost:30300`, LiteLLM → `http://localhost:30400`.
+- **Sem `microk8s enable ...`** — o cluster já vem pronto; é só `kubectl`/`helm`.
+
+### Passos (na ordem)
+
+```bash
+# 0. Pré-requisitos
+#    - Rancher Desktop com Kubernetes habilitado (engine containerd)
+#    - kubectl (já vem com o RD) e helm: brew install helm
+
+# 1. Namespaces + Secrets (valores reais NUNCA no git)
+kubectl create namespace litellm
+kubectl create namespace monitoring
+kubectl -n litellm create secret generic litellm-secrets \
+  --from-literal=master_key=<SUA_MASTER_KEY> \
+  --from-literal=OLLAMA_API_KEY=<SUA_CHAVE_OLLAMA>
+kubectl -n litellm create secret generic prometheus-scrape-token \
+  --from-literal=token=<SUA_MASTER_KEY>
+kubectl -n monitoring create secret generic grafana-credentials \
+  --from-literal=admin-user=admin --from-literal=admin-password=<SUA_SENHA>
+
+# 2. Dados (Postgres + Redis). Troque "change-me-in-prod" em postgres.yaml antes.
+kubectl apply -f deploy/data/00-namespace.yaml
+kubectl apply -f deploy/data/postgres.yaml
+kubectl apply -f deploy/data/redis.yaml
+
+# 3. LiteLLM (Helm chart oficial)
+helm install litellm oci://ghcr.io/berriai/litellm-helm --version 1.110.4 \
+  -n litellm -f deploy/litellm/values.yaml --wait
+kubectl apply -f deploy/litellm/svc-nodeport.yaml
+
+# 4. Métricas + alertas (Prometheus / Grafana / Alertmanager)
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo add grafana-community https://grafana.github.io/helm-charts
+helm install kps prometheus-community/kube-prometheus-stack -n monitoring \
+  -f deploy/observability/kube-prometheus-stack-values.yaml --wait
+kubectl apply -f deploy/observability/servicemonitor-litellm.yaml
+kubectl apply -f deploy/observability/prometheusrule-litellm.yaml
+kubectl apply -f deploy/observability/webhook-receiver.yaml
+
+# 5. Logs (Loki + Alloy) — depois do ajuste de storageClass do início
+helm install loki grafana-community/loki --version 7.7.0 -n monitoring \
+  -f deploy/observability/loki-values.yaml --wait
+helm install alloy grafana/alloy --version 1.16.0 -n monitoring \
+  -f deploy/observability/alloy-values.yaml --wait
+```
+
+### Pós-instalação (manual)
+
+- **Datasource Loki** no Grafana: URL `http://loki.monitoring.svc.cluster.local:3100`
+  (o datasource do Prometheus já vem provisionado pelo kube-prometheus-stack).
+- **Dashboards**: importe `deploy/dashboards/litellm-all-metrics.json` e
+  `deploy/dashboards/litellm-ops.json` (Grafana → Dashboards → Import).
+- **Teste de alerta**: `kubectl -n litellm scale deploy litellm --replicas=0` dispara
+  `LiteLLMGatewayDown`; confira em `kubectl -n monitoring logs deploy/webhook-receiver`.
+
+> ⚠️ Estas instruções reproduzem o que foi **validado no MicroK8s**, mas ainda **não
+> foram rodadas de ponta a ponta num Rancher Desktop**. StorageClass e rede já estão
+> mapeados; se algo divergir, é aqui que ajusta.
+
 ## TODO
 
-- [ ] Seção "rodando no Rancher Desktop" (StorageClass `local-path`, sem `microk8s enable`,
-      `helm`/`kubectl` do PATH) — commit futuro, antes de mostrar na empresa.
+- [ ] Rodar os passos acima de ponta a ponta no Rancher Desktop (MacBook da empresa) e
+      corrigir qualquer divergência — antes de apresentar o lab lá.
