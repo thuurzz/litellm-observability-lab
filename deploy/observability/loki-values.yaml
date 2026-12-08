@@ -36,3 +36,10 @@ backend:
 # MinIO de teste não é necessário (filesystem local já cobre o lab)
 minio:
   enabled: false
+
+# Sidecar de rules (kiwigrid/k8s-sidecar) crasha no MicroK8s: o client Python 3.14
+# não valida o ca.crt do snap ("CA cert does not include key usage extension").
+# A gente não usa rules de Loki (alertas vão via Grafana/Alertmanager) — desligar.
+sidecar:
+  rules:
+    enabled: false
